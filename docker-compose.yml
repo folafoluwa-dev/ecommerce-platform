@@ -1,0 +1,80 @@
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: naijaexports_db
+    environment:
+      POSTGRES_DB: store_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: killer67
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - naijaexports_network
+
+  # Django Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: naijaexports_backend
+    command: >
+      sh -c "
+        python manage.py migrate --noinput &&
+        gunicorn backend.wsgi:application --bind 0.0.0.0:8000 --workers 3
+      "
+    environment:
+      DB_NAME: store_db
+      DB_USER: postgres
+      DB_PASSWORD: killer67
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DEBUG: False
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend
+      SECRET_KEY: django-insecure-1^%_l216mpb66_bk@htd%9r+!jke+&@yp_&o_d8_n@eunq7q66
+    volumes:
+      - ./backend:/app
+      - backend_media:/app/media
+      - backend_static:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - naijaexports_network
+    restart: unless-stopped
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: naijaexports_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - naijaexports_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  backend_media:
+    driver: local
+  backend_static:
+    driver: local
+
+networks:
+  naijaexports_network:
+    driver: bridge

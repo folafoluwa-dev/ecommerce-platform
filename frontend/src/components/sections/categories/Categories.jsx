@@ -20,7 +20,7 @@ export default function Categories() {
   const fetchCategories = async () => {
     try {
       const response = await api.get('/api/category-list/')
-      setCategories(response.data)
+      setCategories(Array.isArray(response.data) ? response.data : response.data.results ?? [])
     } catch {
       return "somthing went wrong"
     }

@@ -31,6 +31,13 @@ A modern, full-featured e-commerce web application built from scratch with a foc
 git clone https://github.com/folafoluwa-dev/ecommerce-platform.git
 cd ecommerce-platform
 
+
+# 4. Access the app
+Frontend: http://localhost
+Backend API: http://localhost:8000/api
+Admin: http://localhost:8000/admin
+```
+
 # Using Docker (Recommended)
 docker-compose up --build
 
